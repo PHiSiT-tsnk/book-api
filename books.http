@@ -1,0 +1,49 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการหน้าแรก หน้าละ 3 รายการ -> คาดหวัง 200
+GET {{host}}/books?page=1&limit=3
+
+### 2. กรองตามหมวดหมู่ programming -> คาดหวัง 200
+GET {{host}}/books?category=programming
+
+### 3. ค้นหาจากคำสำคัญ -> คาดหวัง 200
+GET {{host}}/books/search?q=ฐานข้อมูล
+
+### 4. อ่านรายตัวรหัส 3 -> คาดหวัง 200
+GET {{host}}/books/3
+
+### 5. สร้างรายการใหม่ -> คาดหวัง 201
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "วิศวกรรมซอฟต์แวร์",
+  "author": "สิรินทร์ ใจงาม",
+  "category": "programming",
+  "price": 440,
+  "year": 2567
+}
+
+### 6. แก้ราคาหนังสือเล่มที่ 3 -> คาดหวัง 200
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{ "price": 350 }
+
+### 7. ลบหนังสือเล่มที่ 11 -> คาดหวัง 204 (ไม่มี Body)
+DELETE {{host}}/books/11
+
+### 8. ข้อมูลผิด 1: page เป็น 0 -> คาดหวัง 400
+GET {{host}}/books?page=0
+
+### 9. ข้อมูลผิด 2: limit เกิน 50 -> คาดหวัง 400
+GET {{host}}/books?limit=100
+
+### 10. ไม่พบรายการรหัส 99 -> คาดหวัง 404
+GET {{host}}/books/99
+
+### 11. id ไม่ใช่ตัวเลข -> คาดหวัง 400
+GET {{host}}/books/abc
+
+### 12. ไม่ระบุเวอร์ชัน /v1 -> คาดหวัง 404
+GET http://localhost:3000/books/3
