@@ -1,0 +1,53 @@
+# 6. menus.http (วางไว้ที่รากโปรเจกต์ books-api)
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการเมนูทั้งหมดแบบแบ่งหน้า -> คาดหวัง 200
+GET {{host}}/menus?page=1&limit=5
+
+### 2. กรองตามร้านและราคาไม่เกิน 55 บาท -> คาดหวัง 200
+GET {{host}}/menus?shop=ครัวป้าแดง&maxPrice=55
+
+### 3. ค้นหาจากชื่ออาหารหรือชื่อร้าน -> คาดหวัง 200
+GET {{host}}/menus/search?q=ป้าแดง
+
+### 4. อ่านรายตัวรหัส 2 -> คาดหวัง 200
+GET {{host}}/menus/2
+
+### 5. สร้างรายการอาหารใหม่ -> คาดหวัง 201
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ผัดซีอิ๊วหมูหมัก",
+  "shop": "เจ๊นกเส้นเล็ก",
+  "category": "noodle",
+  "price": 45,
+  "spicyLevel": 0
+}
+
+### 6. แก้ไขราคาเมนูรหัส 1 -> คาดหวัง 200
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{ "price": 60 }
+
+### 7. ลบเมนูรหัส 11 -> คาดหวัง 204
+DELETE {{host}}/menus/11
+
+### 8. ข้อมูลผิด 1: maxPrice ติดลบ -> คาดหวัง 400
+GET {{host}}/menus?maxPrice=-10
+
+### 9. ข้อมูลผิด 2: spicyLevel เกิน 5 -> คาดหวัง 400
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "พริกทอดคลุกเกลือ",
+  "shop": "ครัวป้าแดง",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 10
+}
+
+### 10. ไม่พบเมนูรหัส 99 -> คาดหวัง 404
+GET {{host}}/menus/99

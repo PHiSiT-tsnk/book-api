@@ -1,0 +1,53 @@
+# 6. bookings.http (วางไว้ที่รากโปรเจกต์ books-api)
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการจองทั้งหมดแบบแบ่งหน้า -> คาดหวัง 200
+GET {{host}}/bookings?page=1&limit=4
+
+### 2. กรองตามห้อง R301 และวันที่ 2026-12-01 -> คาดหวัง 200
+GET {{host}}/bookings?room=R301&date=2026-12-01
+
+### 3. ค้นหาชื่อผู้จองไม่แยกตัวพิมพ์ใหญ่เล็ก -> คาดหวัง 200
+GET {{host}}/bookings/search?q=somchai
+
+### 4. อ่านรายตัวรหัส 1 -> คาดหวัง 200
+GET {{host}}/bookings/1
+
+### 5. สร้างรายการจองใหม่ -> คาดหวัง 201
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R302",
+  "bookedBy": "Nattapong K.",
+  "date": "2026-12-06",
+  "startHour": 10,
+  "hours": 2
+}
+
+### 6. แก้ไขจำนวนชั่วโมงของรายการรหัส 1 -> คาดหวัง 200
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{ "hours": 3 }
+
+### 7. ลบรายการจองรหัส 11 -> คาดหวัง 204
+DELETE {{host}}/bookings/11
+
+### 8. ข้อมูลผิด 1: date ไม่ตรงรูปแบบ YYYY-MM-DD -> คาดหวัง 400
+GET {{host}}/bookings?date=01-12-2026
+
+### 9. ข้อมูลผิด 2: startHour อยู่นอกช่วง 8 ถึง 18 -> คาดหวัง 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R401",
+  "bookedBy": "Test User",
+  "date": "2026-12-06",
+  "startHour": 20,
+  "hours": 2
+}
+
+### 10. ไม่พบรายการจองรหัส 99 -> คาดหวัง 404
+GET {{host}}/bookings/99
